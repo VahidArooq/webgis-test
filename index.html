@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="fa">
+
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta charset="UTF-8">
+  <title>سیستم اطلاعات جغرافیایی دانشگاه ارومیه</title>
+  <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+ <!-- پنجره شناور Windy -->
+<div id="windy-popup">
+  <div id="windy-header">
+    <span>Windy.com</span>
+    <button id="close-windy-btn">×</button>
+  </div>
+  <iframe id="windy-iframe" src="https://embed.windy.com/embed2.html" frameborder="0"></iframe>
+</div>
+
+<!-- نقشه فقط نقشه -->
+<div id="map"></div>
+
+<!-- پاپ‌آپ جدا از نقشه -->
+<div id="info-popup">
+  <div class="popup-header">
+    <button id="popup-close-btn" class="popup-close-btn">×</button>
+    <span class="popup-title">لایه ناشناخته</span>
+  </div>
+  <div id="popup-content"></div>
+</div>
+
+
+  <!-- برندینگ اصلی -->
+  <a href="https://adabiat.urmia.ac.ir/adabiat_geography_department" target="_blank" class="branding-link">
+    <div class="branding">
+      <img src="resources/img/logo.png" alt="Logo" class="logo" />
+      <span class="domain">گروه جغرافیای دانشگاه ارومیه</span>
+    </div>
+  </a>
+</div>
+
+ 
+
+    
+
+
+
+    <!-- دکمه ورود کاربران -->
+    <div class="login-container">
+      <button id="login-btn" class="login-btn">
+        <span class="login-icon">👤</span>
+        <span class="login-text">ورود/ ثبت نام</span>
+      </button>
+    </div>
+
+
+
+    <!-- پنجره مودال ورود -->
+    <div id="login-modal" class="login-modal">
+      <div class="login-modal-content">
+        <span class="close-btn login-close">&times;</span>
+        <h2>ورود به حساب کاربری</h2>
+        <input type="text" placeholder="نام کاربری یا ایمیل" />
+        <input type="password" placeholder="رمز عبور" />
+        <button class="login-submit">ورود</button>
+        <div class="login-options">
+          <a href="#">فراموشی رمز عبور؟</a>
+          <a href="#">ثبت‌نام</a>
+        </div>
+        <div class="login-divider">یا</div>
+        <button class="google-login">ورود با گوگل</button>
+      </div>
+    </div>
+
+    <div id="signup-modal" class="login-modal">
+      <div class="login-modal-content">
+        <span class="close-btn signup-close">&times;</span>
+        <h2>ایجاد حساب کاربری</h2>
+        <input type="text" id="signup-name" placeholder="نام کامل" />
+        <input type="email" id="signup-email" placeholder="ایمیل" />
+        <input type="password" id="signup-password" placeholder="رمز عبور" />
+        <button id="signup-submit-btn" class="login-submit">ثبت‌نام</button>
+      </div>
+    </div>
+
+
+    <!-- پنجره مودال فراموشی رمز عبور -->
+    <div id="forgot-modal" class="login-modal">
+      <div class="login-modal-content">
+        <span class="close-btn forgot-close">&times;</span>
+        <h2>بازیابی رمز عبور</h2>
+        <input type="text" id="forgot-email" placeholder="ایمیل خود را وارد کنید" />
+        <button id="forgot-submit-btn" class="login-submit">ارسال لینک بازیابی</button>
+      </div>
+    </div>
+
+
+    <!-- پس‌زمینه نیمه‌شفاف برای همه مودال‌ها -->
+    <div id="login-overlay" class="overlay"></div>
+
+
+    <!-- جستجو -->
+<!-- جستجو -->
+<div class="search-panel">
+  <div class="search-container">
+<div class="search-input-wrapper">
+  <span class="search-menu-icon" title="تنظیمات جستجو">☰</span>
+  
+  <!-- حالت عادی -->
+  <div class="search-normal-mode">
+    <input type="text" id="search-input" placeholder="جستجوی مکان..." />
+    <!-- آیکن جستجو -->
+  <span class="search-icon" title="جستجو" style="cursor: pointer;">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="11" cy="11" r="8"/>
+      <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+    </svg>
+  </span>
+    <span class="clear-search-icon" style="display: none;" title="پاک کردن جستجو">×</span>
+  </div>
+  
+  <!-- حالت مختصات -->
+  <div class="search-coordinates-mode" style="display: none;">
+    <input type="text" id="coord-lat" placeholder="عرض جغرافیایی (DD)"/>
+    <input type="text" id="coord-lon" placeholder="طول جغرافیایی (DD)"/>
+    <!-- آیکن جستجوی مختصات -->
+  <span class="search-coord-icon" title="جستجوی مختصات" style="cursor: pointer;">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="11" cy="11" r="8"/>
+      <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+    </svg>
+  </span>
+    
+  </div>
+</div>
+  </div>
+  
+  <!-- پنل تنظیمات جستجو -->
+  <div id="search-settings-panel"  class="search-settings-panel">
+    <h4>تنظیمات جستجو</h4>
+    
+    <div class="search-mode-selector">
+      <label>
+        <input type="radio" name="search-mode" value="osm" checked>
+        جستجو بر اساس نام مکان  
+      </label>
+      <label>
+        <input type="radio" name="search-mode" value="coordinates">
+        جستجوی بر اساس مختصات
+      </label>
+      <label>
+        <input type="radio" name="search-mode" value="layer">
+        جستجو در لایه
+      </label>
+    </div>
+    
+    <div class="layer-search-section" style="display: none;">
+      <h5>انتخاب لایه برای جستجو:</h5>
+      <select id="layer-select" class="layer-select">
+        <option value="">-- لایه را انتخاب کنید --</option>
+      </select>
+    </div>
+    
+    <button id="apply-search-settings">اعمال تنظیمات</button>
+  </div>
+</div>
+
+
+
+    <!-- دکمه باز و بسته کردن پنل ابزارها -->
+    <div id="tools-toggle" class="side-toggle left-toggle">ابزارها</div>
+    <!-- پنل ابزارها -->
+<div id="tools-panel" class="side-panel left-panel">
+  <hr style="margin: 10px 0; border: 0; border-top: 1px dashed #4444;">
+
+  <div id="tools-content">
+
+        <!-- دکمه Home -->
+    <div id="home-tool-section">
+      <div id="home-thumbnail">
+        <div class="customM-thumb" id="refresh-page" title="رفرش صفحه (Home)">
+          <img src="resources/img/home.png" alt="Refresh Page">
+        </div>
+      </div>
+    </div>
+    <hr style="margin: 1px 0; border: 0; border-top: 1px dashed #888;">
+    <!-- ابزار اندازه‌گیری -->
+    <div id="measure-tools-section">
+      <div id="measure-thumbnails">
+        <!-- فاصله -->
+        <div class="customM-thumb" id="measure-distance" title="اندازه‌گیری فاصله">
+          <img src="resources/img/ruler.png" alt="Measure Distance">
+        </div>
+        <!-- مساحت -->
+        <div class="customM-thumb" id="measure-area" title="اندازه‌گیری مساحت">
+          <img src="resources/img/area.png" alt="Measure Area">
+        </div>
+        <!-- پاک‌سازی -->
+        <div class="customM-thumb" id="clear-measure" title="حذف اندازه‌گیری">
+          <img src="resources/img/delete.png" alt="Clear Measurement">
+        </div>
+      </div>
+    </div>
+    <hr style="margin: 1px 0; border: 0; border-top: 1px dashed #888;">
+    
+
+  <div id="draw-tools-section">
+  <div id="draw-thumbnails">
+    <!-- ترسیم نقطه -->
+    <div class="draw-thumb" id="draw-point" title="ترسیم نقطه">
+      <img src="resources/img/point.png" alt="Draw Point">
+    </div>
+    
+    <!-- ترسیم خط -->
+    <div class="draw-thumb" id="draw-line" title="ترسیم خط">
+      <img src="resources/img/line.png" alt="Draw Line">
+    </div>
+    
+    <!-- ترسیم پلیگون -->
+    <div class="draw-thumb" id="draw-polygon" title="ترسیم چندضلعی">
+      <img src="resources/img/polygon.png" alt="Draw Polygon">
+    </div>
+    
+    <!-- حذف ترسیمات -->
+    <div class="draw-thumb" id="draw-clear" title="پاک‌سازی ترسیمات">
+      <img src="resources/img/delete1.png" alt="Clear Drawing">
+    </div>
+    
+    <!-- باکس دانلود (اضافه شده به این بخش) -->
+    <div class="draw-thumb" id="download-drawings" title="ذخیره اشکال ترسیم شده با فرمت GeoJSON">
+      <img src="resources/img/saveas.png" alt="Download">
+    </div>
+  </div>
+</div>
+
+<!-- خط چین و فاصله قبل از بخش نمودار -->
+<hr style="margin: 10px 0; border: 0; border-top: 1px dashed #888;">
+
+
+
+
+
+
+
+
+
+
+    </div>
+  </div>
+
+
+
+  <!-- دکمه منو -->
+  <div id="toolbox-toggle" class="menu-btn closed">
+    <div class="menu-label">لایه‌ها</div>
+    <div class="menu-icon">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+  </div>
+
+  <!-- پنل لایه ها -->
+  <div id="toolbox-panel">
+    <div class="toolbox-header">مدیریت لایه‌ها</div>
+    <div class="toolbox-content">
+
+
+
+
+      <!-- 🔘 مدیریت لایه‌ها -->
+      <div id="layer-control-section">
+        <h4>لایه‌های پایه</h4>
+        <div id="basemap-thumbnails">
+          <div class="basemap-thumb" data-layer="osm" title="OSM">
+            <img src="resources/img/osm.png" alt="OSM" class="active">
+            <div class="layer-name">OSM</div>
+          </div>
+          <div class="basemap-thumb" data-layer="esri" title="ماهواره‌ای">
+            <img src="resources/img/esri.png" alt="ماهواره‌ای">
+            <div class="layer-name">ماهواره‌ای</div>
+          </div>
+          <div class="basemap-thumb" data-layer="topo" title="توپوگرافی">
+            <img src="resources/img/topo.png" alt="توپوگرافی">
+            <div class="layer-name">توپوگرافی</div>
+          </div>
+        </div>
+      </div>
+      <hr style="margin: 10px 0; border: 0; border-top: 1px dashed #888;">
+
+
+      <div id="climate-layers-section">
+        <h4>لایه‌های اقلیمی</h4>
+        <div id="climate-thumbnails">
+          <div class="climate-thumb" data-layer="clouds" title="ابرناکی">
+            <img src="resources/img/clouds.png" alt="ابرناکی">
+            <div class="layer-name">ابرناکی</div>
+          </div>
+          <div class="climate-thumb" data-layer="temp" title="دما">
+            <img src="resources/img/temp.png" alt="دما">
+            <div class="layer-name">دما</div>
+          </div>
+          <div class="climate-thumb" data-layer="wind" title="باد">
+            <img src="resources/img/wind.png" alt="باد">
+            <div class="layer-name">باد</div>
+          </div>
+          <div class="climate-thumb" data-layer="rain" title="باران">
+            <img src="resources/img/rain.png" alt="باران">
+            <div class="layer-name">باران</div>
+          </div>
+          <div class="climate-thumb" data-layer="snow" title="برف">
+            <img src="resources/img/snow.png" alt="برف">
+            <div class="layer-name">برف</div>
+          </div>
+          <div class="climate-thumb" data-layer="pressure" title="فشار">
+            <img src="resources/img/pressure.png" alt="فشار">
+            <div class="layer-name">فشار</div>
+          </div>
+          <div class="climate-thumb" data-layer="uv" title="شاخص UV">
+            <img src="resources/img/uv.png" alt="شاخص UV">
+            <div class="layer-name">شاخص UV</div>
+          </div>
+          <div class="climate-thumb" data-layer="no2" title="NO2">
+            <img src="resources/img/no2.png" alt="NO2">
+            <div class="layer-name">NO₂</div>
+          </div>
+          <div class="climate-thumb" data-layer="pm25" title="PM2.5">
+            <img src="resources/img/pm25.png" alt="PM2.5">
+            <div class="layer-name">PM2.5</div>
+          </div>
+          <div class="climate-thumb" data-layer="aerosol" title="Aerosol">
+            <img src="resources/img/aerosol.png" alt="Aerosol">
+            <div class="layer-name">ذرات معلق</div>
+          </div>
+          <div class="climate-thumb" data-layer="co" title="co">
+            <img src="resources/img/co.png" alt="co">
+            <div class="layer-name">Co</div>
+          </div>
+          <!-- windy.com button -->
+          <div class="climate-thumb" id="windy-launch-btn" title="ورود به سایت windy.com">
+            <img src="resources/img/windy.png" alt="Windy">
+            <div class="layer-name">Windy.com</div>
+          </div>
+
+        </div>
+      </div>
+      <hr style="margin: 10px 0; border: 0; border-top: 1px dashed #888;">
+<!-- 🔻 لایه‌های ترافیکی (جدید) -->
+<div id="traffic-layer-section">
+  <h4>لایه‌های ترافیکی</h4>
+  <div id="traffic-thumbnails">
+    <div class="traffic-thumb" id="traffic-toggle-btn" data-layer="traffic" title="نمایش/پنهان کردن ترافیک زنده">
+      <img src="resources/img/traffic.png" alt="ترافیک زنده">
+      <div class="layer-name">ترافیک زنده</div>
+    </div>
+  </div>
+</div>
+<hr style="margin: 10px 0; border: 0; border-top: 1px dashed #888;">
+
+
+      <div id="custom-layers-section">
+        <h4>وارد کردن لایه</h4>
+        <div id="custom-thumbnails">
+          <!-- دکمه آپلود SHP -->
+          <div class="custom-thumb" id="shp-button" title="وارد کردن Shapefile">
+            <img src="resources/img/shapefile.png" alt="Upload SHP">
+            <div class="layer-name">SHP</div>
+            <input type="file" id="layerFileInput" accept=".shp,.zip" style="display: none;" multiple />
+          </div>
+          <!-- دکمه آپلود KML -->
+          <div class="custom-thumb" id="kml-button" title="وارد کردن KML">
+            <img src="resources/img/kml.png" alt="Upload KML">
+            <div class="layer-name">KML</div>
+            <input type="file" id="kmlFileInput" accept=".kml" style="display: none;" />
+          </div>
+
+          <!-- دکمه آپلود GPX -->
+          <div class="custom-thumb" id="gpx-button" title="وارد کردن GPX">
+            <img src="resources/img/gpx.png" alt="Upload GPX">
+            <div class="layer-name">GPX</div>
+            <input type="file" id="gpxFileInput" accept=".gpx" style="display: none;" />
+          </div>
+
+          <!-- دکمه وارد کردن WMS/WFS -->
+          <div class="custom-thumb" id="wms-button" title="افزودن WMS/WFS">
+            <img src="resources/img/wms1.png" alt="Add WMS/WFS">
+            <div class="layer-name">WMS/WFS</div>
+          </div>
+        </div>
+      </div>
+      <div id="custom-layer-box">
+        <div id="custom-layer-list"></div>
+      </div>
+      <hr style="margin: 10px 0; border: 0; border-top: 1px dashed #888;">
+    </div>
+  </div>
+
+
+
+  <!-- پاپ‌آپ افزودن لایه WMS/WFS -->
+
+
+
+
+  
+<!-- پاپ‌آپ (ابتدا مخفی) -->
+<div id="service-popup" class="popup-form">
+  <div class="popup-content">
+    <button id="close-popup-btn" class="close-btn" title="بستن">&times;</button>
+    
+    <h3>افزودن سرویس WMS / WFS / WMTS</h3>
+
+    <label for="service-url">آدرس سرویس:</label>
+    <input type="text" id="service-url" placeholder="مثلاً https://example.com/geoserver/wms">
+
+    <label for="service-type">نوع سرویس:</label>
+    <select id="service-type">
+      <option value="WMS">WMS</option>
+      <option value="WFS">WFS</option>
+      <option value="WMTS">WMTS</option>
+    </select>
+
+    <button id="get-layers-btn">دریافت لایه‌ها</button>
+    <div id="loading-spinner" class="spinner" style="display: none;"></div>
+    <div id="layers-list">
+      <!-- لایه‌ها اینجا نمایش داده میشن -->
+    </div>
+
+    <button id="add-selected-layers-btn">افزودن لایه‌های انتخاب شده</button>
+  </div>
+</div>
+
+
+
+
+
+
+
+
+  <div id="coordinate-bar">
+    <span id="mouse-coords">--</span>
+    <div class="switch-container">
+      <label class="switch">
+        <input type="checkbox" id="coord-switch">
+        <span class="slider round"></span>
+      </label>
+      <span class="switch-label"></span>
+    </div>
+  </div>
+  </div>
+
+
+<!-- برای جدول اطلاعاتی لایه ها -->
+<!-- برای جدول اطلاعاتی لایه ها -->
+<div id="attribute-table-popup" class="attribute-popup">
+  <div class="attribute-header">
+    <button id="close-attribute-table" class="close-btn">&times;</button>
+    <span id="attribute-table-title">جدول اطلاعاتی لایه</span>
+    <div class="attribute-tools">
+        <!-- دکمه جدید اینجا اضافه شود -->
+
+  <button class="tool-btn" id="chart-tool" title="ترسیم نمودار">
+      <img src="resources/img/chart.png" alt="Chart" width="16" height="16">
+  </button>
+  <button class="tool-btn" id="export-layer" title="دانلود لایه">
+    <img src="resources/img/Ldownload.png" alt="Download Layer" width="16" height="16">
+  </button>
+  <button class="tool-btn" id="export-excel" title="ذخیره جدول اطلاعاتی در قالب Excel">
+    <img src="resources/img/excel.png" alt="Excel" width="16" height="16">
+  </button>
+  <button class="tool-btn" id="conditional-select" title="جستجوی شرطی">
+    <img src="resources/img/search-condition.png" alt="Search" width="16" height="16">
+  </button>
+  <button class="tool-btn" id="clear-condition" title="پاک کردن فیلترها" style="display:none;">
+    <img src="resources/img/clear-condition.png" alt="clear-condition" width="16" height="16">
+  </button>
+  <button class="tool-btn" id="export-selected" title="دانلود عوارض انتخاب شده" style="display:none;">
+    <img src="resources/img/download.png" alt="Download" width="16" height="16">
+  </button>
+  <button class="tool-btn" id="export-selected-excel" title="ذخیره جدول اطلاعات عوارض انتخاب شده با فرمت Excel" style="display:none;">
+    <img src="resources/img/excel-select.png" alt="Excel" width="16" height="16">
+  </button>
+</div>
+  </div>
+  <div id="attribute-table-container"></div>
+</div>
+
+<!-- پنجره جستجوی شرطی -->
+<div id="conditional-search-popup" class="attribute-popup" style="width: 400px; height: auto; display: none;">
+  <div class="attribute-header">
+    <button id="close-conditional-search" class="close-btn">&times;</button>
+    <span>جستجو بر اساس جدول اطلاعاتی</span>
+  </div>
+  <div class="conditional-search-content">
+    <div class="search-section">
+      <label>متغیر:</label>
+      <select id="search-column" class="search-input"></select>
+    </div>
+    <div class="search-section">
+      <label>شرط:</label>
+      <select id="search-operator" class="search-input">
+        <option value="=">مساوی</option>
+        <option value=">">بزرگتر از</option>
+        <option value="<">کوچکتر از</option>
+        <option value=">=">بزرگتر یا مساوی</option>
+        <option value="<=">کوچکتر یا مساوی</option>
+        <option value="contains">شامل</option>
+      </select>
+    </div>
+    <div class="search-section">
+      <label>مقدار:</label>
+      <input type="text" id="search-value" class="search-input">
+    </div>
+    <button id="apply-search" class="search-button">اعمال شرط</button>
+  </div>
+</div>
+
+
+
+
+<!-- ✅ منوی راست‌کلیک سفارشی با آیکن‌های حرفه‌ای -->
+<div id="contextMenu" class="context-menu">
+  <ul>
+    <li onclick="centerHere()">
+      <img src="resources/img/focus.png" alt="تمرکز" class="menu-iconR" />
+      تمرکز بر اینجا
+    </li>
+    <li onclick="showCoords()">
+      <img src="resources/img/coords.png" alt="مختصات" class="menu-iconR" />
+      دریافت مختصات اینجا
+    </li>
+    <li onclick="nearbyHere()">
+      <img src="resources/img/nearby.png" alt="در این نزدیکی" class="menu-iconR" />
+      در این نزدیکی
+    </li>
+    <li onclick="routeFromHere()">
+      <img src="resources/img/route-from.png" alt="مسیریابی از" class="menu-iconR" />
+      مسیریابی از اینجا
+    </li>
+    <li onclick="routeToHere()">
+      <img src="resources/img/route-to.png" alt="مسیریابی به" class="menu-iconR" />
+      مسیریابی به اینجا
+    </li>
+  </ul>
+</div>
+
+
+
+
+<!-- پنجره تنظیم شعاع جستجو -->
+<div id="radiusPopup" class="popup-container">
+  <div class="popup-content">
+    <h4>جستجو در این نزدیکی</h4>
+    <div class="input-group">
+      <label for="radiusInput">شعاع جستجو (متر):</label>
+      <input type="number" id="radiusInput" value="500" min="50" max="5000">
+    </div>
+    <div class="popup-buttons">
+      <button onclick="performNearbySearch()">اجرا</button>
+      <button onclick="closeRadiusPopup()" class="cancel-btn">انصراف</button>
+    </div>
+  </div>
+</div>
+
+<!-- لیست نتایج جستجو (قابل جابجایی) -->
+<div id="searchResults" class="search-results">
+  <div class="results-header" id="resultsHeader">
+    <h3>نتایج جستجو</h3>
+    <div class="header-buttons">
+      
+      <button onclick="closeResults()" class="close-btn">×</button>
+    </div>
+  </div>
+  <div class="results-list" id="resultsList"></div>
+</div>
+
+<!-- پاپ‌آپ نمایش اطلاعات عارضه روی نقشه -->
+<div id="featurePopup" class="feature-popup"></div>
+
+
+
+
+
+<!-- پنل مسیریابی -->
+<div id="route-panel" class="route-panel">
+  <div class="route-header">
+    <h3>مسیریابی</h3>
+    <button id="close-route-panel" class="close-btn">×</button>
+  </div>
+  <div class="route-content">
+    <div class="route-points">
+      <div class="route-point">
+        <label>مبدأ:</label>
+        <input type="text" id="route-from-input" readonly>
+       
+      </div>
+      <div class="route-point">
+        <label>مقصد:</label>
+        <input type="text" id="route-to-input" readonly>
+        
+      </div>
+    </div>
+    <div class="route-options">
+      <label>نوع مسیر:</label>
+      <select id="route-type">
+        <option value="car">ماشین</option>
+        <option value="bike">دوچرخه</option>
+        <option value="foot">پیاده</option>
+      </select>
+    </div>
+    <button id="calculate-route" class="route-button">محاسبه مسیر</button>
+    <div id="route-info" class="route-info"></div>
+  </div>
+</div>
+
+
+
+
+
+
+
+</body>
+<script type="module" src="main.js"></script>
+
+</html>
